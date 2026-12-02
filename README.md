@@ -15,13 +15,50 @@
 - 支持主屏幕小组件与 App 内前台看板，提供浅色和深色外观。
 - 生成代码和导入文件，凭据在每个人自己的 iPhone 中填写。
 
-## 给 Agent 的指令
+## 使用说明
 
-将下面这段话发给自己的 Agent。
+### 第一步 · 让 Agent 生成代码
+
+复制下面整段话，发给支持读取 GitHub 仓库的 Agent，例如 Codex 或其他可读取网页、文件的编程助手。
 
 > 请下载或读取 https://github.com/tidal-nebula80/relay-panel ，并按照根目录 AGENTS.md 帮我生成 iPhone Scriptable 账单面板。先询问我使用的中转站或官方平台，只问尚未提供的信息。凭据由我在手机首次运行时填写。完成后直接给我可复制的完整 JavaScript 代码和安装步骤。
 
 仅提供链接的聊天需要 Agent 具备网页或文件读取能力。有代码执行环境的 Agent 可使用生成器，只有文件读取能力的 Agent 可按 AGENTS.md 拼接模板。
+
+
+Agent 会询问你使用的中转站或官方平台。中转站用户提供站点首页地址，再确定面板名称，随后获得一整段可复制的 JavaScript 代码。账户凭据在手机运行时填写。
+
+### 第二步 · 在 iPhone 保存并连接账户
+
+1. 从 App Store 安装 Scriptable，打开后点右上角 `+`。
+2. 粘贴 Agent 输出的全部代码，命名并保存。
+3. 运行脚本，在手机弹窗填写凭据。New API 使用个人设置中的数字用户 ID 与账户系统访问令牌。OpenAI 使用组织管理员 Admin API Key。Claude Console 组织使用 Admin API Key，Enterprise 使用有 `read:analytics` 权限的 Analytics API Key。DeepSeek 使用官方 API Key。
+4. 选择“刷新并预览”，完成首次同步。
+
+### 第三步 · 添加主屏幕小组件
+
+1. 长按 iPhone 主屏幕空白处，进入编辑模式。
+2. 点“编辑 → 添加小组件”（部分 iOS 版本显示 `+`），搜索 Scriptable。
+3. 选择大号组件并添加到主屏幕。
+4. 长按刚添加的组件，选“编辑小组件”，将 Script 设为刚保存的脚本。
+5. 点击组件即可打开 Scriptable，手动刷新或进入实时看板。
+
+[在 App Store 下载 Scriptable](https://apps.apple.com/app/scriptable/id1405459188)
+
+<details>
+<summary>查看 Scriptable 粘贴代码的界面</summary>
+
+<p align="center">
+  <img src="docs/images/scriptable-editor.png" width="360" alt="iPhone Scriptable 编辑器中粘贴账单脚本的界面">
+</p>
+
+图为八戒脚本的安装示例。由 Agent 生成的脚本同样在这个编辑器中粘贴、保存和运行。
+
+</details>
+
+运行脚本可选择“实时看板 · 每30秒”，保持 App 在前台即可定期请求。主屏幕组件向 iOS 申请刷新，实际时机由系统决定，可能间隔几分钟或更久。锁屏和后台运行不能保证30秒刷新。
+
+生成器同时产出 `.js` 和 `.scriptable` 导入文件。iPhone 通过代码复制安装时，使用 `.js` 的内容。
 
 ## 显示内容
 
@@ -39,29 +76,6 @@ OpenAI 的余额和逐笔扣费在本项目使用的官方公开接口中没有�
 Claude 使用当前官方 Usage and Cost Analytics API，费用以美分字符串返回，面板换算为美元。输入 Token 包含缓存读取和创建，直接采用官方 total_tokens 避免重复相加。按 UTC 日期查询，官方数据通常4小时内更新，也可能延迟至24小时，刷新面板无法消除上游报表延迟。适配器使用 beta 头 `analytics-usage-cost-2026-08-24` 与版本 `2026-10-21`，后续接口变化需同步维护。
 
 DeepSeek 官方余额接口返回 CNY 或 USD，若同时返回两种货币，当前版本优先显示 CNY 并保持单币种。面板以 total_balance 为主数字，赠送和充值余额分别展示。费用、Token、逐笔消费尚未接入，面板会标注可用范围。
-
-## 手机安装
-
-1. 安装并打开 Scriptable，点右上角 `+`。
-2. 粘贴 Agent 输出的全部代码，命名并保存。
-3. 运行脚本，在手机弹窗填写凭据。New API 使用个人设置中的数字用户 ID 与账户系统访问令牌。OpenAI 使用组织管理员 Admin API Key。Claude Console 组织使用 Admin API Key，Enterprise 使用有 `read:analytics` 权限的 Analytics API Key。DeepSeek 使用官方 API Key。
-4. 选择“刷新并预览”，完成首次同步。
-5. 长按主屏幕添加 Scriptable 大号组件，在“编辑小组件”中选择脚本。
-
-<details>
-<summary>查看 Scriptable 粘贴代码的界面</summary>
-
-<p align="center">
-  <img src="docs/images/scriptable-editor.png" width="360" alt="iPhone Scriptable 编辑器中粘贴账单脚本的界面">
-</p>
-
-图为八戒脚本的安装示例。由 Agent 生成的脚本同样在这个编辑器中粘贴、保存和运行。
-
-</details>
-
-运行脚本可选择“实时看板 · 每30秒”，保持 App 在前台即可定期请求。主屏幕组件向 iOS 申请刷新，实际时机由系统决定，可能间隔几分钟或更久。锁屏和后台运行不能保证30秒刷新。
-
-生成器同时产出 `.js` 和 `.scriptable` 导入文件。iPhone 通过代码复制安装时，使用 `.js` 的内容。
 
 ## 在电脑上生成
 
